@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Last.fm — mini player</title>
+<title>Last scrobbles — mini player</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap" rel="stylesheet">
@@ -70,11 +70,22 @@
 
   @keyframes bounce { from { height: 4px; } to { height: var(--h); } }
   @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-  @media (prefers-reduced-motion: reduce) { .eq i, .status .dot { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .status .dot { animation: none !important; } }
+  /* top da semana: capas pequenas nas posições 2 a 4 */
+  .recent li img, .recent li .ph { flex: none; width: 17px; height: 17px; border-radius: 2px; object-fit: cover; background: #3a2226; }
+  .recent { gap: 2px; }
+  @media (max-width: 449px) { .recent li img, .recent li .ph { width: 12px; height: 12px; } .recent { gap: 1px; } .screen { padding: 6px 8px; gap: 2px; } :root { --cover: 40px; } .info { gap: 1px; } .eq { height: 10px; } .eq i { max-height: 10px; } }
+  /* 5 músicas: tela um pouco mais alta */
+  :root { --h: 222px; }
+  @media (max-width: 449px) { :root { --h: 178px; } }
+  /* sem sombra; ondas sonoras sempre em loop */
+  .ipod { box-shadow: none; }
+  .recent { flex: none; }
+  .eq i { animation: bounce 700ms ease-in-out infinite alternate; animation-delay: var(--d); }
 </style>
 </head>
 <body>
-<section class="ipod" aria-label="O que estou ouvindo no Last.fm">
+<section class="ipod" aria-label="Últimos scrobbles no ListenBrainz">
   <div class="bezel"><div class="screen">
     <div class="bar live"><span class="status off" id="status">● Carregando</span></div>
     <div class="bar count"><span id="scrobbles">— scrobbles</span></div>
@@ -96,7 +107,7 @@
     <span class="label">MUSIC</span>
     <div class="mid">
       <svg viewBox="0 0 18 12"><path d="M9 0v12L0 6l9-6zM18 0v12L9 6l9-6z"/></svg>
-      <a class="center" id="profile" href="#" target="_blank" rel="noopener" aria-label="Abrir perfil no Last.fm"></a>
+      <a class="center" id="profile" href="#" target="_blank" rel="noopener" aria-label="Abrir perfil no ListenBrainz"></a>
       <svg viewBox="0 0 18 12"><path d="M9 0v12l9-6L9 0zM0 0v12l9-6L0 0z"/></svg>
     </div>
     <svg viewBox="0 0 20 12"><path d="M0 0v12l9-6L0 0z"/><rect x="12" width="3" height="12"/><rect x="17" width="3" height="12"/></svg>
@@ -104,116 +115,94 @@
 </section>
 
 <script>
-/* ============ CONFIGURAÇÃO ============ */
-const LASTFM_USER    = 'mxtheuso';
-const LASTFM_API_KEY = '4ae249779be139cb95932c838b926f5a'; // chave pública de leitura (a "shared secret" NÃO entra aqui)
-const POLL_MS        = 15000;                                // a cada quantos ms consulta o Last.fm
-/* ====================================== */
-
+/* Últimos scrobbles pelo ListenBrainz (público: sem chave e sem servidor) */
+const USER = 'shamelessq';
+const EN = new URLSearchParams(location.search).get('lang') === 'en';
+const T = EN ? { top: 'NOW PLAYING', none: 'no tracks yet', off: '● No signal', load: '● Loading' }
+             : { top: 'OUVINDO AGORA', none: 'sem músicas ainda', off: '● Sem sinal', load: '● Carregando' };
 const $ = id => document.getElementById(id);
-const PLACEHOLDER = '2a96cbd8b46e442fc41c2b86b821562f'; // capa "estrela" padrão do Last.fm
-const MOCK = new URLSearchParams(location.search).get('mock'); // ?mock=1 (tocando) | ?mock=0 (offline)
+$('profile').href = 'https://listenbrainz.org/user/' + USER + '/';
+$('status').textContent = T.load;
+const covers = {};
 
-$('profile').href = 'https://www.last.fm/user/' + LASTFM_USER;
-
-function coverUrl(track) {
-  const imgs = track.image || [];
-  const pick = imgs.find(i => i.size === 'extralarge') || imgs[imgs.length - 1];
-  const url = pick && pick['#text'];
-  return url && !url.includes(PLACEHOLDER) ? url : '';
+/* capa: primeiro o Cover Art Archive (vem com a música); se não houver, a busca pública da Apple */
+async function cover(x) {
+  const key = x.t + '|' + x.a;
+  if (covers[key] !== undefined) return covers[key];
+  if (x.caa) return (covers[key] = x.caa);
+  const artist = x.a.split(/,| feat\.? /i)[0];
+  /* 1) a música; 2) se não achar, um disco do artista */
+  for (const [entity, term] of [['song', artist + ' ' + x.t], ['album', artist]]) {
+    try {
+      const r = await fetch('https://itunes.apple.com/search?limit=1&entity=' + entity + '&term=' + encodeURIComponent(term));
+      const d = await r.json();
+      if (d.results[0]) return (covers[key] = d.results[0].artworkUrl100.replace('100x100', '200x200'));
+    } catch (e) {}
+  }
+  return '';
 }
-
-function setCover(el, url, alt) {
-  el.querySelector('img')?.remove();
-  if (!url) return;
-  const img = new Image();
-  img.alt = alt || '';
-  img.referrerPolicy = 'no-referrer';
-  img.onerror = () => img.remove();
-  img.src = url;
-  el.prepend(img);
-}
-
-function ago(uts) {
-  const s = Math.max(0, Math.floor(Date.now() / 1000) - Number(uts));
-  const m = Math.floor(s / 60);
-  if (m < 1) return 'agora';
+function ago(ts) {
+  const m = Math.max(0, Math.floor((Date.now() / 1000 - ts) / 60));
+  if (m < 1) return EN ? 'now' : 'agora';
   if (m < 60) return m + 'm';
-  const h = Math.floor(m / 60);
-  if (h < 24) return h + 'h';
-  return Math.floor(h / 24) + 'd';
+  return m < 1440 ? Math.floor(m / 60) + 'h' : Math.floor(m / 1440) + 'd';
 }
-
-/* garante que o texto do status caiba inteiro numa linha (reduz a fonte se preciso) */
-function fitStatus() {
-  const st = $('status');
-  st.style.fontSize = '';
-  let size = parseFloat(getComputedStyle(st).fontSize);
-  while (st.scrollWidth > st.clientWidth + 0.5 && size > 6) { size -= 0.25; st.style.fontSize = size + 'px'; }
+function image(url, alt) {
+  const img = new Image();
+  img.alt = alt; img.referrerPolicy = 'no-referrer'; img.onerror = () => img.remove(); img.src = url;
+  return img;
 }
-
-function render(data) {
-  const rt = data.recenttracks;
-  const tracks = [].concat(rt.track || []);
-  if (!tracks.length) return;
-  const cur = tracks[0];
-  const playing = !!(cur['@attr'] && cur['@attr'].nowplaying === 'true');
-
-  $('track').textContent  = cur.name;
-  $('artist').textContent = cur.artist['#text'] || cur.artist.name || '';
-  setCover($('cover'), coverUrl(cur), cur.name);
-  $('scrobbles').textContent = Number(rt['@attr'].total).toLocaleString('pt-BR') + ' scrobbles';
-
+async function render(listens, count) {
+  /* os mais recentes primeiro (sem repetir a mesma faixa seguida) */
+  const top = [];
+  listens.forEach(l => {
+    const m = l.track_metadata || {}, mm = m.mbid_mapping || {};
+    const prev = top[top.length - 1];
+    if (top.length >= 9 || (prev && prev.t === m.track_name && prev.a === m.artist_name)) return;
+    top.push({ t: m.track_name, a: m.artist_name, ts: l.listened_at,
+      caa: mm.caa_id && mm.caa_release_mbid ? 'https://coverartarchive.org/release/' + mm.caa_release_mbid + '/' + mm.caa_id + '-250.jpg' : '' });
+  });
   const st = $('status');
-  st.classList.toggle('off', !playing);
-  if (playing) st.innerHTML = '<i class="dot"></i>ESCUTANDO AGORA, EM TEMPO REAL';
-  else st.textContent = '❚❚ ' + (cur.date ? ago(cur.date.uts) : 'offline');
-  fitStatus();
-  $('eq').classList.toggle('paused', !playing);
-
+  $('scrobbles').textContent = Number(count).toLocaleString(EN ? 'en-US' : 'pt-BR') + ' scrobbles';
+  if (!top.length) { st.textContent = T.none; return; }
+  st.classList.remove('off');
+  st.textContent = '★ ' + T.top;
+  const first = top[0];
+  $('track').textContent = first.t;
+  $('artist').textContent = first.a + ' · ' + ago(first.ts);
+  $('eq').classList.remove('paused');
+  const urls = await Promise.all(top.map(cover));
+  const box = $('cover');
+  box.querySelector('img')?.remove();
+  if (urls[0]) box.prepend(image(urls[0], first.t));
   const ol = $('recent');
   ol.replaceChildren();
-  tracks.slice(1, 4).forEach((t, i) => {
+  top.slice(1).forEach((x, i) => {
     const li = document.createElement('li');
-    const n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1);
-    const x = document.createElement('span'); x.className = 'x';
-    x.textContent = t.name + ' — ' + (t.artist['#text'] || t.artist.name || '');
-    const w = document.createElement('span'); w.className = 't'; w.textContent = t.date ? ago(t.date.uts) : '';
-    li.append(n, x, w);
+    const span = (c, s) => { const e = document.createElement('span'); e.className = c; e.textContent = s; return e; };
+    li.append(span('n', String(i + 2)), urls[i + 1] ? image(urls[i + 1], '') : span('ph', ''), span('x', x.t + ' — ' + x.a), span('t', ago(x.ts)));
     ol.append(li);
   });
+  /* só ficam as músicas que cabem inteiras na tela */
+  const sc = document.querySelector('.screen');
+  while (ol.lastElementChild && sc.scrollHeight > sc.clientHeight) ol.lastElementChild.remove();
+  [].forEach(() => {
+  });
 }
-
-function mockData(playing) {
-  const now = Math.floor(Date.now() / 1000);
-  const mk = (name, artist, mins) => ({ name, artist: { '#text': artist }, album: { '#text': 'Álbum de exemplo' }, image: [], date: { uts: now - mins * 60 } });
-  const first = mk('Nome da música bem longa para testar quebra de linha', 'Artista de exemplo', 0);
-  if (playing) { first['@attr'] = { nowplaying: 'true' }; delete first.date; } else first.date.uts = now - 12 * 60;
-  return { recenttracks: { '@attr': { total: '53570' }, track: [first, mk('Segunda faixa', 'Artista B', 4), mk('Terceira faixa', 'Artista C', 9), mk('Quarta faixa', 'Artista D', 15)] } };
-}
-
 async function load() {
-  if (MOCK !== null) return render(mockData(MOCK !== '0'));
   try {
-    const url = 'https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=' + encodeURIComponent(LASTFM_USER)
-      + '&api_key=' + encodeURIComponent(LASTFM_API_KEY) + '&format=json&limit=5&extended=0';
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (data.error) throw new Error(data.message);
-    render(data);
+    const r = await fetch('https://api.listenbrainz.org/1/user/' + USER + '/listens?count=25');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const listens = (await r.json()).payload.listens || [];
+    let count = listens.length;
+    try { count = (await (await fetch('https://api.listenbrainz.org/1/user/' + USER + '/listen-count')).json()).payload.count; } catch (e) {}
+    render(listens, count);
   } catch (e) {
-    const st = $('status'); st.classList.add('off'); st.textContent = '● Sem sinal';
-    console.warn('[last.fm]', e);
+    const st = $('status'); st.classList.add('off'); st.textContent = T.off;
   }
 }
-
 load();
-let timer = setInterval(load, POLL_MS);
-document.addEventListener('visibilitychange', () => {
-  clearInterval(timer);
-  if (!document.hidden) { load(); timer = setInterval(load, POLL_MS); }
-});
+setInterval(() => { if (!document.hidden) load(); }, 60000);
 </script>
 </body>
 </html>
