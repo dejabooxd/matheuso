@@ -41,7 +41,7 @@ window.I18N = {
     pranchas: {
       h: "We developed concept boards for creative festivals and competitions",
       p: "We explored ideas, formats and visual approaches that challenge convention, in original boards for Clube de Criação, in 2025 and 2026. We worked insights until they became relevant, competitive ideas.",
-      proj: "boards<br>CLUBE DE CRIAÇÃO<br>2025 AND 2026",
+      proj: "CLUBE DE CRIAÇÃO<br>2025 AND 2026",
       ctx: "Concept boards developed for creative festivals and competitions, exploring ideas, formats, and visual approaches that challenge convention. Independent projects combining strategy, culture, and creativity, with a focus on turning insights into relevant, competition-ready ideas."
     },
     portobank: {
@@ -83,7 +83,7 @@ window.I18N = {
     ["ASSISTENTE DE arte", "Art assistant"],
     ["HEADS DE CRIAÇÃO", "Creative heads"],
     ["Head de Atendimento", "Head of account management"],
-    ["PRODUÇÃO E ATENTIMENTO", "Production and account management"],
+    ["PRODUÇÃO E ATENDIMENTO", "Production and account management"],
     ["PRODUÇÃO E ATENDIMENTO", "Production and account management"],
     ["PRODUÇÃO GERAL E DJS", "General production and DJs"],
     ["PRODUÇÃO e orientação", "Production and supervision"],
@@ -118,6 +118,6 @@ window.I18N = {
       "<span style=\"font-weight:700\">AWARDS AND RECOGNITION<br></span>1x Grand Prix @ Marketing Contemporâneo<br>1x Bronze @ Effie Awards<br>1x Expresso Award @ UFS",
       "<span style=\"font-weight:700\">EDUCATION<br>✦ 2026 ⟶ Miami AD School <br></span>Creation and Portfolio<br><br><span style=\"font-weight:700\">✦ 2025 ⟶ Miami AD School <br></span><span class=\"nw\">Visual Impact - Prof. Thiago Rocha (DPZ)</span><span style=\"font-weight:700\"><br><br>2020 - 2024 ⟶  Federal University of Sergipe<br></span>Social Communication - Advertising"
     ],
-    exp: "<span style=\"font-weight:700\">EXPERIENCE<br>2026 - present ⟶ VML<br></span>Main clients: Porto and LG<br><br><span style=\"font-weight:700\">2026 ⟶ Peppery | Brivia <br></span>Main client: Azul Linhas Aéreas<br><br><span style=\"font-weight:700\">2026 ⟶ DPZ<br></span>Main client: Unimed<br><br><span style=\"font-weight:700\">2026 ⟶ Ana Couto<br></span>Main clients: Intelbrás and Yelum Seguradora<br><br><span style=\"font-weight:700\">2026 ⟶ Labof<br></span>Main clients: The Bulldog, Yosen and Bio Mundo<br><br><span style=\"font-weight:700\">2025 ⟶ Cadastra<br></span>Main client: Sam's Club<br><br><span style=\"font-weight:700\">2024/2025 ⟶ Heads | Brivia<br></span>Main client: Energisa<br><br><span style=\"font-weight:700\">2024 ⟶ A-LAB Content Lovers<br></span>Main client: Porto<br><br><span style=\"font-weight:700\">2023/2024 ⟶ FLAP Propaganda <br></span>Main clients: Casa Alemã, Faculdade Pio X, Impacto Construções, Supermercado Massimo and Hospital Decós<br><br><span style=\"font-weight:700\">2022 ⟶ Objectiva Comunicação<br></span>Main clients: Sergipe State Government, Barra dos Coqueiros City Hall, Jotanunes and Universidade Tiradentes (UNIT)<br><br><span style=\"font-weight:700\">2021 ⟶ Melhores Escolas Médicas</span>"
+    exp: "<span style=\"font-weight:700\">EXPERIENCE<br>2026 - present ⟶ VML<br></span>Main clients: Porto and LG<br><br><span style=\"font-weight:700\">2026 ⟶ Peppery | Brivia <br></span>Main client: Azul Linhas Aéreas<br><br><span style=\"font-weight:700\">2026 ⟶ DPZ<br></span>Main client: Unimed<br><br><span style=\"font-weight:700\">2026 ⟶ Ana Couto<br></span>Main clients: Intelbras and Yelum Seguradora<br><br><span style=\"font-weight:700\">2026 ⟶ Labof<br></span>Main clients: The Bulldog, Yosen and Bio Mundo<br><br><span style=\"font-weight:700\">2025 ⟶ Cadastra<br></span>Main client: Sam's Club<br><br><span style=\"font-weight:700\">2024/2025 ⟶ Heads | Brivia<br></span>Main client: Energisa<br><br><span style=\"font-weight:700\">2024 ⟶ A-LAB Content Lovers<br></span>Main client: Porto<br><br><span style=\"font-weight:700\">2023/2024 ⟶ FLAP Propaganda <br></span>Main clients: Casa Alemã, Faculdade Pio X, Impacto Construções, Supermercado Massimo and Hospital Decós<br><br><span style=\"font-weight:700\">2022 - 2024 ⟶ Clube de Criação de São Paulo</span><br><br><span style=\"font-weight:700\">2022 ⟶ Objectiva Comunicação<br></span>Main clients: Sergipe State Government, Barra dos Coqueiros City Hall, Jotanunes and Universidade Tiradentes (UNIT)<br><br><span style=\"font-weight:700\">2021 ⟶ Melhores Escolas Médicas</span>"
   }
 };
