@@ -40,12 +40,20 @@
 
   /* ------------------------------------------------------------ barras (persistentes: não reiniciam ao trocar de página) */
   function top(){
-    var nav = D.nav.map(function(n){ return '<a href="' + n[1] + '">' + n[0] + '</a>'; }).join('');
-    var sw = EN ? '<span class="lang" role="group" aria-label="Idioma / Language">' +
+    var IC = {
+      '#/': '<path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"/>',
+      '#/stuff': '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+      '#/ar': '<path d="M4 20L14 6l6 4L10 20zM14 6l-1-3"/>',
+      '#/about': '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/>'
+    };
+    var svg = function(d){ return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + d + '</svg>'; };
+    var nav = D.nav.map(function(n){ return '<a href="' + n[1] + '">' + n[0].replace(/^[^\wÀ-ÿ]+/, '') + '</a>'; }).join('');
+    var globe = svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>');
+    var sw = EN ? '<span class="lang" role="group" aria-label="Idioma / Language">' + globe +
       '<button type="button" data-lang="pt" lang="pt" aria-pressed="' + (!isEn()) + '">PT</button><span aria-hidden="true">/</span>' +
       '<button type="button" data-lang="en" lang="en" aria-pressed="' + isEn() + '">EN</button></span>' : '';
     var mb = '<button type="button" class="mbtn" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i></span><span class="vh">Menu</span></button>';
-    return '<header class="top"><div class="top-in">' + mb + '<div class="mq" aria-hidden="true"><div class="lp" data-mq="loop"><div class="lp-g"><span>' + D.unit + '</span></div></div></div><nav class="nav" aria-label="principal">' + nav + sw + '</nav></div></header>';
+    return '<header class="top"><div class="top-in">' + mb + '<nav class="nav" aria-label="principal">' + nav + '</nav><div class="mq" aria-hidden="true"><div class="lp" data-mq="loop"><div class="lp-g"><span>' + D.unit + '</span></div></div></div>' + sw + '</div></header>';
   }
   function foot(){
     return '<footer class="foot" aria-hidden="true"><div class="lp" data-mq="loop"><div class="lp-g"><span>' + D.unit + '</span></div></div></footer>';
@@ -450,6 +458,8 @@
       });
     }, {threshold: 0.12});
     media.forEach(function(el){ ioLoad.observe(el); ioPlay.observe(el); });
+    /* reforço do autoplay (modo economia de bateria, aba em segundo plano): tenta de novo no primeiro toque e ao voltar para a aba */
+    if (!window.__apRetry) { window.__apRetry = 1; var ap = function(){ document.querySelectorAll('video[muted]').forEach(function(v){ if (v.paused && v.getAttribute('src') && inView(v)) { v.muted = true; var q = v.play(); if (q && q.catch) q.catch(function(){}); } }); }; ['touchstart','pointerdown','scroll'].forEach(function(ev){ addEventListener(ev, ap, {passive: true, once: ev !== 'scroll'}); }); document.addEventListener('visibilitychange', function(){ if (!document.hidden) ap(); }); }
 
     ioRv = new IntersectionObserver(function(es){
       var n = 0;
