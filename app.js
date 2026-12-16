@@ -363,9 +363,10 @@
           r.c.map(function(x){ return '<span class="xp-c">' + esc(x) + '</span>'; }).join('') + '</li>';
       }).join('') + '</ul></section>';
     }
-    function dated(l){
+    function splitC(x){ return client(x).split(/,\s*|\s+(?:e|and)\s+(?=[A-ZÀ-Ý])/).map(function(s){ return s.trim(); }).filter(Boolean); }
+    function dated(l, sp){
       var hd = l[0].replace(/^✦\s*/, '').split('⟶'), y = hd.length > 1 ? hd[0].trim() : '', n = (hd.length > 1 ? hd.slice(1).join('⟶') : hd[0]).trim();
-      return {y: y, n: n, c: l.slice(1).map(client), now: /atualmente|present/i.test(y)};
+      return {y: y, n: n, c: sp === true ? [].concat.apply([], l.slice(1).map(splitC)) : l.slice(1).map(client), now: /atualmente|present/i.test(y)};
     }
     var ex = parse(exp), fo = parse(left[2]), aw = parse(left[1]);
     var awRows = [].concat.apply([], aw.items).map(function(x){
@@ -377,9 +378,9 @@
         '<div class="pl-w"><p class="pl-cap">⮕ ' + tr('OUVINDO AGORA', 'NOW PLAYING') + '</p>' +
         '<div class="player pl-l"><iframe data-src="player/index.html?lang=' + LANG + '" title="Player" allow="autoplay"></iframe></div></div></div>' +
       '<figure class="portrait rv" style="--a:' + A.ar + '"><div class="pfig">' + img({s: A.img}, '') + '</div>' + orn + '</figure>' +
-      '<div class="col-r">' + block('exp', ex.t, ex.items.map(dated)) +
+      '<div class="col-r">' + block('exp', ex.t, ex.items.map(function(l){ return dated(l); })) +
         '<div class="ab-mq"><iframe src="letreiro.html?mini" title="' + tr('Marcas', 'Brands') + '" scrolling="no"></iframe></div>' +
-        '<div class="ab-ct"><p class="ab-conte">' + tr('Conte comigo!', 'Count on me!') + '</p>' + '<a class="ab-ic" href="' + esc(A.li.url) + '" target="_blank" rel="noopener" aria-label="LinkedIn">' + ICO.LinkedIn + '</a>' +
+        '<div class="ab-ct"><button type="button" class="ab-hb" data-habbo aria-haspopup="dialog"><span class="hb-av" aria-hidden="true"><img src="https://www.habbo.com.br/habbo-imaging/avatarimage?figure=hr-802-42.hd-185-10.ch-250-64.lg-275-64.sh-295-64.ha-1002-64.ea-1404-1408&headonly=1&direction=3&head_direction=3&gesture=sml&size=s" alt="" onerror="this.style.display=\'none\'"></span><span class="hb-tx"><b>' + tr('Cafofo do Math', 'Math’s crib') + '</b><i>Habbo Hotel</i></span></button><p class="ab-conte">' + tr('Conte comigo!', 'Count on me!') + '</p>' + '<a class="ab-ic" href="' + esc(A.li.url) + '" target="_blank" rel="noopener" aria-label="LinkedIn">' + ICO.LinkedIn + '</a>' +
         '<a class="ab-ic" href="https://wa.me/' + CT.wa + '" target="_blank" rel="noopener" aria-label="WhatsApp">' + ICO.WhatsApp + '</a>' +
         '<a class="ab-ic" href="mailto:' + CT.mail + '" aria-label="E-mail">' + ICO['E-mail'] + '</a>' + '</div></div>' +
       '</div></main>';
@@ -406,11 +407,44 @@
         var ft = app.querySelector('.foot'), y = function(el){ var v = 0; while (el) { v += el.offsetTop; el = el.offsetParent; } return v; };
         ps = Math.min(cr.clientWidth / 356, (window.innerHeight - ft.offsetHeight - y(pl) - 3) / 190);
       } else ps = Math.min(1, Math.min(cr.parentNode.clientWidth, 420) / 356);
-      pl.style.setProperty('--ps', Math.max(0.5, Math.min(1.25, ps * (grid ? 0.92 : 1))).toFixed(3));
+      pl.style.setProperty('--ps', Math.max(0.5, Math.min(1.25, ps * (grid ? 0.97 : 1))).toFixed(3));
     }
   }
 
   /* ------------------------------------------------------------ letreiros */
+  /* quartinho do Habbo: janela por cima da página (abre ao clicar, sem trocar de página nem rolar) */
+  var hbLast = null;
+  function hbFit(){
+    var m = document.querySelector('.hb-modal'); if (!m) return;
+    var f = m.querySelector('iframe'), box = m.querySelector('.hb-modal-in'), h = +f.dataset.h || 640;
+    var s = innerWidth >= 700 ? Math.min(1, (innerHeight - 24) / h) : 1;
+    f.style.height = Math.ceil(h) + 'px';
+    f.style.transform = s < 1 ? 'scale(' + s.toFixed(4) + ')' : '';
+    box.style.height = Math.ceil(h * s) + 'px';
+  }
+  function hbClose(){
+    var m = document.querySelector('.hb-modal'); if (!m) return;
+    m.remove(); document.removeEventListener('keydown', hbKey);
+    if (hbLast && hbLast.focus) hbLast.focus({preventScroll: true});
+  }
+  function hbKey(e){ if (e.key === 'Escape') hbClose(); }
+  function hbOpen(btn){
+    if (document.querySelector('.hb-modal')) return;
+    hbLast = btn;
+    var m = document.createElement('div');
+    m.className = 'hb-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', tr('Cafofo do Math', 'Math’s crib')); m.tabIndex = -1;
+    m.innerHTML = '<button type="button" class="hb-x" aria-label="' + tr('Fechar', 'Close') + '">×</button><div class="hb-modal-in"><iframe src="habbo.html" title="Habbo Hotel: MatheuzinhoPop" scrolling="no"></iframe></div>';
+    m.addEventListener('click', function(e){ if (e.target === m || e.target.closest('.hb-x')) hbClose(); });
+    document.body.appendChild(m); document.addEventListener('keydown', hbKey); m.focus({preventScroll: true});
+  }
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-habbo]'); if (b) hbOpen(b); });
+  window.addEventListener('resize', hbFit);
+  window.addEventListener('message', function(e){
+    var f = document.querySelector('.hb-modal iframe');
+    if (!f || e.source !== f.contentWindow || !e.data) return;
+    if (e.data.habboH) { f.dataset.h = e.data.habboH; hbFit(); }
+    if (e.data.habboClose) hbClose();
+  });
   function marquees(){
     /* topo e rodapé: mesmo letreiro em loop, mesma velocidade (60 px/s). O menu do topo não anda. */
     [].forEach.call(app.querySelectorAll('[data-mq="loop"]'), function(f){
