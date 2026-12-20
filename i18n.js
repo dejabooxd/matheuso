@@ -51,8 +51,8 @@ window.I18N = {
     },
     blow: {
       h: "We gave every Blow night its own identity",
-      p: "Identity, set design and promotion all come from the same theme, edition after edition.",
-      ctx: "Blow is @deualoucaprod's pop party in Aracaju. Every edition starts from a theme, and the theme decides the rest: visual identity, set design, wardrobe and soundtrack. On art direction and production, I treated each night like a release, with concept, pieces and space designed together."
+      p: "",
+      ctx: "Blow is @deualoucaprod's pop party in Aracaju. Every edition starts from a theme, and the theme decides the rest: visual identity, set design, wardrobe and DJ sets. On art direction and production, we treated each night like a release, with concept, pieces and space designed together."
     },
     ifood: {
       h: "We made iFood deliver even by air",

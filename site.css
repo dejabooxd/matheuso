@@ -832,3 +832,9 @@ html.home-reto .home .card[href="#/micheltemluz"]>video,html.home-reto .home .ca
 @container about (min-width:1000px){.about .ab-ct{flex-wrap:nowrap}.about .ab-hb{gap:6px;padding:2px 8px 2px 3px;margin-right:8px;min-height:34px}.about .hb-av{width:30px;height:30px}.about .hb-av img{width:56px;height:96px}.about .hb-tx{letter-spacing:.02em}}
 
 .hb-av{display:grid;place-items:center}.hb-av img,.about .hb-av img{position:static!important;transform:none!important;width:auto!important;height:auto!important;animation:none!important;opacity:1!important;image-rendering:pixelated}
+
+/* Blow: mosaico encaixado, 4 colunas no desktop e 2 no celular */
+.pj .gal>.mos-w{container-type:inline-size;width:100%;flex:none;margin:0 0 11px}.mos{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:calc((100cqw - 18px) / 4 * 1.25);grid-auto-flow:row dense;gap:6px}.mos>div{overflow:hidden;min-width:0;min-height:0;background:#111}.mos img{display:block;width:100%;height:100%;object-fit:cover}.mos .m-b{grid-column:span 2;grid-row:span 2}.mos .m-w{grid-column:span 2}.mos .m-x{grid-column:1/-1;grid-row:span 2}
+@media (max-width:640px){.mos{grid-template-columns:repeat(2,1fr);grid-auto-rows:calc((100cqw - 4px) / 2 * 1.25);gap:4px}.mos .m-x{grid-row:span 1}}
+.pj .gal .cell>img[src*="blow-capa"]{object-position:center 10%}
+.mos .m-f{grid-column:1/-1;grid-row:span 2}

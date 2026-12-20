@@ -223,14 +223,14 @@
       return !!plain(r.v);
     });
     if (mine.length) mine = [tr('Direção de arte', 'Art direction')];   // em todas as fichas o cargo aparece como direção de arte
-    if (mine.length) rows.unshift({l: 'My role', v: mine.join(' · '), me: 1});
+    if (mine.length) rows.unshift({l: tr('Meu papel', 'My role'), v: mine.join(' · '), me: 1});
     return '<dl class="ft">' + rows.map(function(r){
       return '<div' + (r.me ? ' class="me"' : '') + '><dt>' + esc(r.l) + '</dt><dd>' + r.v + '</dd></div>';
     }).join('') + '</dl>';
   }  function cardKeys(){ return D.home.cards.map(function(c){ return c.r.replace('#/', ''); }).filter(function(k){ return D.pages[k]; }); }
   function badgeOf(key){
     var c = D.home.cards.filter(function(x){ return x.r === '#/' + key; })[0];
-    if (!c || !c.badge) return '';
+    if (!c || !c.badge || key === 'ifood') return '';
     var b = c.badge, ar = (b.w * c.a / b.h).toFixed(3);
     return '<span class="ph-badge" style="aspect-ratio:' + ar + '"><img src="' + b.s + '" alt="Effie Awards"' + (b.c ? cropStyle(b.c) : '') + ' decoding="async"></span>';
   }
@@ -277,6 +277,7 @@
       var capHtml = cap.length ? '<p class="cap rv"><span class="cap-n" aria-hidden="true">' + ('0' + (i + 1)).slice(-2) + '</span><span>' + cap.map(esc).join('<br>') + '</span></p>' : '';
       if (i === 0 && p.rows.length > 1 && key !== 'pranchas') { held = capHtml; capHtml = ''; }
       if (i === 1) { capHtml = held + capHtml; held = ''; }
+      if (r[0].k === 'mos') return '<div class="mos-w"><div class="mos">' + r[0].items.map(function(m){ return '<div class="m-' + m.t + ' rv"><img src="' + m.s + '" alt="" loading="lazy" decoding="async" style="object-position:' + (m.p || '50% 30%') + '"></div>'; }).join('') + '</div></div>';
       return '<div class="row">' + r.map(function(c, j){
         var yt = yts.filter(function(y){ return y.r === i && y.c === j; })[0];
         if (yt) return ytCell(c, yt.id, yt.t);
@@ -786,8 +787,7 @@
   });
 
   /* ------------------------------------------------------------ início */
-  /* ordem da vitrine: Pranchas (Clube de Criação) por último */
-  D.home.cards.sort(function(x, y){ return (x.r === '#/pranchas') - (y.r === '#/pranchas'); });
+  /* ordem da vitrine: a mesma de home.cards em data.js */
   app.innerHTML = top() + '<div class="menu" id="menu" aria-hidden="true"></div><div id="view"></div>' + foot() + '<button type="button" class="to-top"><span aria-hidden="true">↑</span> <b></b></button>' + '<button type="button" class="mq-pause" aria-pressed="false" aria-label="Pausar o letreiro / Pause ticker">❚❚</button>';
   view = document.getElementById('view');
   marquees();
