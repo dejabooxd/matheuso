@@ -69,7 +69,7 @@
   function cropStyle(c){ return ' style="left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + '%;height:' + c[3] + '%"'; }
   /* vídeos com som no YouTube: a peça mostra o quadro (poster) e só carrega o player ao clicar — leve e com áudio */
   var YT = {
-    micheltemluz: [{r: 1, c: 0, t: 'yt', id: '1kORePOQaLA'}, {r: 2, c: 1, t: 'ig', id: 'DMdzD9Tt_Rc'}, {r: 3, c: 0, t: 'yt', id: '0lKlEJoLrFo'}, {r: 4, c: 0, t: 'yt', id: 'Ne8hx15QQZg'}],
+    micheltemluz: [{r: 2, c: 0, t: 'yt', id: '0lKlEJoLrFo'}, {r: 3, c: 0, t: 'yt', id: 'Ne8hx15QQZg'}],
     luzi: [{r: 2, c: 0, t: 'yt', id: 'p5QPOXfhfPA'}, {r: 4, c: 0, t: 'yt', id: 'MBTxOBqr6Sw'}],
     braceletecash: [{r: 1, c: 0, t: 'ccv', id: 'RcXtsYKRKs6'}]   // vídeo do Behance (player da Adobe)
   };
@@ -79,10 +79,36 @@
       '<img src="' + poster + '" alt="" loading="lazy" decoding="async"><span class="yt-p" aria-hidden="true">▶</span>' +
       '<span class="yt-l">' + tr('assistir com som', 'watch with sound') + ' ⮕</span></button></div>';
   }
+  /* vídeo de abertura em alta: player do YouTube mudo, em loop e sem controles, por cima do quadro; o clique troca pelo player com som */
+  function bgCell(c, eager){
+    var f = c.v ? '<video data-src="' + c.v + '"' + (eager ? ' src="' + c.v + '"' : '') + ' poster="' + c.s + '" muted autoplay loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>' : location.protocol === 'file:' ? '' : '<iframe data-src="https://www.youtube.com/embed/' + c.id + '?autoplay=1&mute=1&loop=1&playlist=' + c.id + '&controls=0&playsinline=1&rel=0&iv_load_policy=3&disablekb=1" title="YouTube" allow="autoplay; encrypted-media" tabindex="-1" aria-hidden="true" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    return '<div class="cell v bg rv" style="--a:' + c.a + '"><img src="' + c.s + '" alt="" decoding="async">' + f +
+      '<button type="button" class="yt-b" data-t="yt" data-yt="' + c.id + '" aria-label="' + tr('Assistir ao vídeo com som', 'Watch the video with sound') + '"><span class="yt-l">' + tr('assistir com som', 'watch with sound') + ' ⮕</span></button></div>';
+  }
+  /* cliente com duas campanhas: abas no topo; a primeira é a página do projeto, a segunda vem de p.tab2 */
+  function tabsWrap(p, first){
+    var t = p.tab2, n = isEn() ? 1 : 0, caps = n ? t.capsEn : t.caps;
+    var rows = t.rows.map(function(r, i){
+      return '<div class="row">' + r.map(function(c){ return cell(c); }).join('') + '</div>' +
+        (caps[i] ? '<p class="cap rv"><span>' + esc(caps[i]) + '</span></p>' : '');
+    }).join('');
+    var hero = '<section class="ph"><p class="ph-k"><span>' + tr('Cliente', 'Client') + ' ' + t.client + '</span></p>' +
+      '<div class="ph-g"><div class="ph-tw"><h1 class="ph-t">' + t.title[n] + '</h1></div>' +
+      '<div class="ph-x"><p class="ph-lead">' + esc(t.lead[n]) + '</p><div class="ph-s"><p class="lbl">⮕ ' + tr('Contexto', 'Context') + '</p><p class="ph-p">' + esc(t.ctx[n]) + '</p>' +
+      '<p class="ph-p"><a href="' + t.reel[0] + '" target="_blank" rel="noopener">' + t.reel[n + 1] + ' ↗</a></p></div></div></div>' +
+      '<div class="ph-ftw"><p class="lbl">⮕ ' + tr('Ficha técnica', 'Credits') + '</p><dl class="ft">' +
+      t.ft.map(function(r){ return '<div><dt>' + r[n] + '</dt><dd>' + r[2] + '</dd></div>'; }).join('') + '</dl></div></section>';
+    var tab = function(i, label){ return '<button type="button" role="tab" class="tb" data-tab="' + i + '" aria-selected="' + (i === 0) + '">' + label + '</button>'; };
+    return '<div class="tbs" role="tablist" aria-label="' + t.client + '"><span class="tbs-c">' + t.client + '</span>' + tab(0, t.n1[n]) + tab(1, t.n2[n]) + '</div>' +
+      '<div class="tp" role="tabpanel">' + first + '</div>' +
+      '<div class="tp" role="tabpanel" hidden>' + hero + '<section class="gal">' + rows + '</section></div>';
+  }
   function cell(c, eager){
     if (c.k === 'col') {
       return '<div class="col" style="--a:' + c.a + '">' + c.cells.map(function(x){ return cell(x); }).join('') + '</div>';
     }
+    if (c.k === 'yt') return ytCell({k: 'i', s: c.s, a: c.a}, c.id);
+    if (c.k === 'bg') return bgCell(c, eager);
     var st = ' style="--a:' + c.a + '"', inner = '', cls = 'cell rv';
     var ex = eager ? ' fetchpriority="high"' : '';
     if (c.k === 'i') {
@@ -284,7 +310,9 @@
         return cell(c, i === 0 && j === 0);
       }).join('') + '</div>' + capHtml;
     }).join('') + '</section>';
-    return '<main class="page pj ' + (cls || '') + '">' + hero + bigNumbers(T.ft) + gal + pnext(key) + '</main>';
+    var body = hero + bigNumbers(T.ft) + gal;
+    if (p.tab2) body = tabsWrap(p, body);
+    return '<main class="page pj ' + (cls || '') + '">' + body + pnext(key) + '</main>';
   }
   /* anterior / próximo (ordem dos cards da home) */
   function pnext(key){
@@ -550,7 +578,21 @@
     f.title = typ === 'ig' ? 'Instagram' : typ === 'ccv' ? 'Behance' : 'YouTube';
     f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
     f.allowFullscreen = true;
+    var bg = b.parentNode.querySelector('iframe,video');
+    if (bg) bg.parentNode.removeChild(bg);
+    if (typ === 'yt') f.src += '&enablejsapi=1';
     b.parentNode.replaceChild(f, b);
+  });
+  /* abas de cliente: troca o painel e pausa o que estiver tocando com som no outro */
+  app.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.tb') : null;
+    if (!t) return;
+    var main = t.closest('main'), i = +t.getAttribute('data-tab');
+    [].forEach.call(main.querySelectorAll('.tb'), function(x, j){ x.setAttribute('aria-selected', String(j === i)); });
+    [].forEach.call(main.querySelectorAll('.tp'), function(x, j){
+      x.hidden = j !== i;
+      if (j !== i) [].forEach.call(x.querySelectorAll('iframe'), function(f){ try { f.contentWindow.postMessage(JSON.stringify({event: 'command', func: 'pauseVideo', args: []}), '*'); } catch (er) {} });
+    });
   });
   /* abrir projetos sem espera: ao passar o mouse/tocar num card, a primeira imagem do projeto já começa a baixar */
   var warmed = {};
