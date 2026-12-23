@@ -854,3 +854,41 @@ html.home-reto .home .card[href="#/micheltemluz"]>video,html.home-reto .home .ca
 @keyframes bg-in{to{opacity:1}}
 .cell.bg>.yt-b{z-index:2}
 .cell.bg>.yt-b+iframe,.cell.bg>iframe:not([aria-hidden]){opacity:1;scale:1;translate:none;inset:0;width:100%;height:100%;pointer-events:auto;animation:none}
+
+/* Energisa: ficha com "meu papel" em destaque e posts do Instagram */
+.ft .me dd{font-weight:600}
+.posts{width:100%;padding:8px 0 24px}
+.posts .lbl{margin:0 0 14px}
+.pl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:16px}
+.pi a{display:flex;flex-direction:column;gap:10px;color:inherit;text-decoration:none;height:100%}
+.pi-i{display:block;aspect-ratio:4/5;overflow:hidden;background:#0001}
+.pi-i img{width:100%;height:100%;object-fit:cover;display:block}
+.pi-t{font-size:.86rem;line-height:1.4}
+.pi-t em{display:block;font-style:normal;opacity:.6;font-size:.74rem;margin-bottom:3px}
+.pi-l{font-size:.74rem;opacity:.7;margin-top:auto}
+.pi a:hover .pi-l{opacity:1;text-decoration:underline}
+@media (max-width:760px){.pl{grid-template-columns:repeat(2,1fr);gap:12px}.pi-t{font-size:.78rem}}
+/* título longo numa palavra só: encolhe para caber na coluna, sem encostar na ficha */
+.pj .tp .ph-tw.lw{container-type:inline-size}
+.pj .tp .ph-tw.lw .ph-t{font-size:min(clamp(32px,4.4vw,76px),var(--lw,100cqw))}
+
+.pi{display:flex;flex-direction:column;gap:10px}
+.pi-i video{width:100%;height:100%;object-fit:cover;display:block}
+.pi-t{margin:0}
+
+.pl[style*="--n:1"]{grid-template-columns:minmax(0,300px)}
+@media (max-width:760px){.pl[style*="--n:1"]{grid-template-columns:minmax(0,60%)}}
+
+/* posts/reels: margem igual à do resto da página, proporção 9:16 preservada, largura limitada */
+.pj .posts{padding:clamp(10px,1.6vw,22px) var(--pad) clamp(26px,3vw,44px);box-sizing:border-box}
+.pj .posts .lbl{margin:0 0 clamp(12px,1.4vw,18px)}
+.pj .pl{grid-template-columns:repeat(var(--n,4),minmax(0,300px));gap:clamp(12px,1.4vw,20px);justify-content:start}
+.pj .pi-i{aspect-ratio:9/16;background:#0000000d}
+.pj .pi-i img,.pj .pi-i video{width:100%;height:100%;object-fit:cover;display:block}
+.pj .pi-t{font-size:.84rem;line-height:1.4}
+.pj .pl[style*="--n:1"]{grid-template-columns:minmax(0,300px)}
+@media (max-width:760px){
+  .pj .pl,.pj .pl[style*="--n:1"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .pj .pl[style*="--n:1"]{grid-template-columns:minmax(0,calc(50% - 6px))}
+  .pj .pi-t{font-size:.78rem}
+}

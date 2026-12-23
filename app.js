@@ -86,22 +86,34 @@
       '<button type="button" class="yt-b" data-t="yt" data-yt="' + c.id + '" aria-label="' + tr('Assistir ao vídeo com som', 'Watch the video with sound') + '"><span class="yt-l">' + tr('assistir com som', 'watch with sound') + ' ⮕</span></button></div>';
   }
   /* cliente com duas campanhas: abas no topo; a primeira é a página do projeto, a segunda vem de p.tab2 */
-  function tabsWrap(p, first){
-    var t = p.tab2, n = isEn() ? 1 : 0, caps = n ? t.capsEn : t.caps;
+  function tabPanel(t, n){
+    var caps = n ? t.capsEn : t.caps;
     var rows = t.rows.map(function(r, i){
       return '<div class="row">' + r.map(function(c){ return cell(c); }).join('') + '</div>' +
         (caps[i] ? '<p class="cap rv"><span>' + esc(caps[i]) + '</span></p>' : '');
     }).join('');
     var hero = '<section class="ph"><p class="ph-k"><span>' + tr('Cliente', 'Client') + ' ' + t.client + '</span></p>' +
-      '<div class="ph-g"><div class="ph-tw"><h1 class="ph-t">' + t.title[n] + '</h1></div>' +
+      '<div class="ph-g"><div class="ph-tw lw" style="--lw:' + (94 / (Math.max.apply(null, String(Array.isArray(t.title) ? t.title[n] : t.title).split(/\s+/).map(function(w){ return w.length; })) * 0.68)).toFixed(1) + 'cqw"><h1 class="ph-t">' + (Array.isArray(t.title) ? t.title[n] : t.title) + '</h1></div>' +
       '<div class="ph-x"><p class="ph-lead">' + esc(t.lead[n]) + '</p><div class="ph-s"><p class="lbl">⮕ ' + tr('Contexto', 'Context') + '</p><p class="ph-p">' + esc(t.ctx[n]) + '</p>' +
-      '<p class="ph-p"><a href="' + t.reel[0] + '" target="_blank" rel="noopener">' + t.reel[n + 1] + ' ↗</a></p></div></div></div>' +
+      (t.reel ? '<p class="ph-p"><a href="' + t.reel[0] + '" target="_blank" rel="noopener">' + t.reel[n + 1] + ' ↗</a></p>' : '') + '</div></div></div>' +
       '<div class="ph-ftw"><p class="lbl">⮕ ' + tr('Ficha técnica', 'Credits') + '</p><dl class="ft">' +
-      t.ft.map(function(r){ return '<div><dt>' + r[n] + '</dt><dd>' + r[2] + '</dd></div>'; }).join('') + '</dl></div></section>';
+      t.ft.map(function(r){ return '<div' + (r[3] ? ' class="me"' : '') + '><dt>' + r[n] + '</dt><dd>' + r[2] + '</dd></div>'; }).join('') + '</dl></div></section>';
+    return hero + '<section class="gal">' + rows + '</section>';
+  }
+  function tabsWrap(p, first){
+    var n = isEn() ? 1 : 0, t2 = p.tab2, t3 = p.tab3;
     var tab = function(i, label){ return '<button type="button" role="tab" class="tb" data-tab="' + i + '" aria-selected="' + (i === 0) + '">' + label + '</button>'; };
-    return '<div class="tbs" role="tablist" aria-label="' + t.client + '"><span class="tbs-c">' + t.client + '</span>' + tab(0, t.n1[n]) + tab(1, t.n2[n]) + '</div>' +
+    return '<div class="tbs" role="tablist" aria-label="' + t2.client + '"><span class="tbs-c">' + t2.client + '</span>' + tab(0, t2.n1[n]) + tab(1, t2.n2[n]) + (t3 ? tab(2, t3.n2[n]) : '') + '</div>' +
       '<div class="tp" role="tabpanel">' + first + '</div>' +
-      '<div class="tp" role="tabpanel" hidden>' + hero + '<section class="gal">' + rows + '</section></div>';
+      '<div class="tp" role="tabpanel" hidden>' + tabPanel(t2, n) + '</div>' +
+      (t3 ? '<div class="tp" role="tabpanel" hidden>' + tabPanel(t3, n) + '</div>' : '');
+  }
+  /* posts do Instagram: capa/vídeo + legenda */
+  function postsCell(c){
+    return '<div class="posts"><p class="lbl">⮕ ' + tr(c.h[0], c.h[1]) + '</p><ul class="pl" style="--n:' + c.items.length + '">' + c.items.map(function(x){
+      var m = x.v ? '<video data-src="' + x.v + '" poster="' + x.s + '" muted autoplay loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>' : '<img src="' + x.s + '" alt="" loading="lazy" decoding="async">';
+      return '<li class="pi rv"><div class="pi-i">' + m + '</div><p class="pi-t">' + (x.d ? '<em>' + x.d + '</em>' : '') + esc(tr(x.t[0], x.t[1])) + '</p></li>';
+    }).join('') + '</ul></div>';
   }
   function cell(c, eager){
     if (c.k === 'col') {
@@ -109,6 +121,7 @@
     }
     if (c.k === 'yt') return ytCell({k: 'i', s: c.s, a: c.a}, c.id);
     if (c.k === 'bg') return bgCell(c, eager);
+    if (c.k === 'posts') return postsCell(c);
     var st = ' style="--a:' + c.a + '"', inner = '', cls = 'cell rv';
     var ex = eager ? ' fetchpriority="high"' : '';
     if (c.k === 'i') {
@@ -116,7 +129,7 @@
       if (eager) inner = inner.replace(' loading="lazy"', '');
     } else if (c.k === 'm') {
       cls += ' v';
-      inner = '<video data-src="' + c.s + '" poster="' + c.p + '" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>';
+      inner = '<video data-src="' + c.s + '" poster="' + c.p + '" muted autoplay loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>';
     } else if (c.k === 'x') {
       cls += ' v';
       /* autoplay + mudo + loop (muted=1 é o que permite o autoplay nos navegadores) */
@@ -126,7 +139,6 @@
     if (c.k === 'x') inner += '<button type="button" class="snd" aria-pressed="false" aria-label="' + tr('Ligar o som', 'Turn sound on') + '"><span class="snd-i" aria-hidden="true">♪</span><span class="snd-t">' + tr('som', 'sound') + '</span></button>';
     return '<div class="' + cls + '"' + st + '>' + inner + '</div>';
   }
-
   /* ------------------------------------------------------------ contato (e-mail, WhatsApp, LinkedIn) */
   var CT = {mail: 'mxtheuso@gmail.com', wa: '5579998270618', waTxt: '+55 (79) 9 9827-0618'};
   var ICO = {
@@ -501,7 +513,7 @@
           if (v.tagName === 'VIDEO') {
             v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.preload = 'auto';
             /* se já estiver na tela quando terminar de carregar, começa a tocar (antes ficava parado) */
-            v.addEventListener('canplay', function(){ if (inView(v) && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } });
+            ['loadeddata','canplay','suspend','stalled'].forEach(function(ev){ v.addEventListener(ev, function(){ if (inView(v) && v.paused) { var p = v.play(); if (p && p.catch) p.catch(function(){}); } }); });
           }
           v.setAttribute('src', v.dataset.src);
           if (v.tagName === 'IFRAME') v.addEventListener('load', function(){ v.dataset.ready = '1'; }, {once: true});
@@ -522,7 +534,7 @@
     }, {threshold: 0.12});
     media.forEach(function(el){ ioLoad.observe(el); ioPlay.observe(el); });
     /* reforço do autoplay (modo economia de bateria, aba em segundo plano): tenta de novo no primeiro toque e ao voltar para a aba */
-    if (!window.__apRetry) { window.__apRetry = 1; var ap = function(){ document.querySelectorAll('video[muted]').forEach(function(v){ if (v.paused && v.getAttribute('src') && inView(v)) { v.muted = true; var q = v.play(); if (q && q.catch) q.catch(function(){}); } }); }; ['touchstart','pointerdown','scroll'].forEach(function(ev){ addEventListener(ev, ap, {passive: true, once: ev !== 'scroll'}); }); document.addEventListener('visibilitychange', function(){ if (!document.hidden) ap(); }); }
+    if (!window.__apRetry) { window.__apRetry = 1; var ap = function(){ document.querySelectorAll('video[muted]').forEach(function(v){ if (v.paused && v.getAttribute('src') && inView(v)) { v.muted = true; var q = v.play(); if (q && q.catch) q.catch(function(){}); } }); }; ['touchstart','touchend','pointerdown','pointerup','click','scroll','touchmove'].forEach(function(ev){ addEventListener(ev, ap, {passive: true}); }); setTimeout(ap, 600); setTimeout(ap, 2000); document.addEventListener('visibilitychange', function(){ if (!document.hidden) ap(); }); }
 
     ioRv = new IntersectionObserver(function(es){
       var n = 0;
